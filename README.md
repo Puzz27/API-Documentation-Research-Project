@@ -44,12 +44,21 @@ The change_types column is not scraped, but created by me based off of keywords 
 Methods
 --------
 
-My initial plan for this project was to track the histories of individual enpoints within the Graph API. After discovering that Meta doesnt provide this information themselves, I learned that I would have to build a baseline of every endpoint within the API, then manually input their live status for every single version of the API. This would be too difficult with the scope of this project and my rudimentary scraping skills, so I pivoted into just collecting changelog data itself. 
+ originally planned to track the history of individual Graph API endpoints. Meta doesn't publish endpoint-level histories, so this would have required building a baseline of every endpoint and manually recording its live status in every API version. That was not feasible within the scope of this project, so I narrowed the focus to the changelogs themselves: how changes are described, what types of changes are made, and how restrictive language shifts over time.
 
-I used pandas Dataframes to collect and structure my data. I created a markdown parser which would go through each markdown file changelog, then pull out the relevent data I needed for my project, and store that data into different columns of a dataframe. I used regex and string finding methods to identiy common features across different changelogs, and stored those into the dataframe. For example, '##' within the changelog usually indicates the following text will be one of the products of the Graph API. 
 
-After collecting data using keywords, I also wanted to include which type of change each change the parser captured. If a change was an endpoint depreication, I wanted that to be flagged as a 'removal' in the row of the change. To do this I built another function which parses through the description of a given change which is already stored in the database. While it is parsing the description, it checks for certain keywords ("no longer" indicated a removal), and flags each change with a corresponding title. These keyword lists can be found here:
+The changelogs for Graph API versions 2.7–10.0 (2016–2021) are stored as markdown files. A custom parser reads each file and extracts the relevant fields into a pandas DataFrame, with one row per change. The parser relies on regular expressions and string matching to detect structural patterns that recur across changelogs. For example, a `##` heading usually marks a Graph API product, so text beneath it is assigned to that product. 
 
+To check that the parser works, I compared its output against the source files. For example, it returns 9 rows for v20.0 and 5 rows for v5.0, matching the entries in those changelogs.
+
+Each change is assigned one of five labels: **removal**, **restriction**, **addition**, **modification**, or **other**. A second function reads the description of each change and applies the labels in two steps:
+
+1. **Section heading:** if the heading under which the change appears indicates a type (e.g., a "Deprecations" heading), that label is used.
+2. **Keyword matching:** if the heading does not decide it, the description is checked against keyword lists. For example, the phrase "no longer" indicates a removal.
+
+The full keyword lists are pasted at the bottom of the methods section.
+
+Labels are rule-based, so they can misclassify changes whose wording doesn't match any keyword.
 ```
 removal_terms = [
     "no longer",
@@ -101,11 +110,15 @@ Findings
 
 My first visualization aims to answer my question of how the shape of Meta's changelogs changed over the different versions.
 
-This visualization can be found at [`change_types_by_version.png`](change_types_by_version.png).
+This visualization can be found at [`change_types_by_version (1).png`](change_types_by_version(1).png).
 
 From this visualization, the most notible change over time is from version 3.0 onwards. Version 3.0 of Meta's Graph API was released during the time of the massive Meta scandal in 2018. And from version 3.0 and onwards a visible increase in the number of restrictions introduced in each API version is shown. 
+
+The endpoint deprication heatmap can be found at 
 
 The methods for collecting, cleaning, and visualizing this data call all be found at [`ChangelogDataProject.ipynb`](ChangelogDataProject.ipynb).
 
 How to Reproduce
 -----------------
+
+This project is simple to reproduce, all that needs to be done is the ntoebook cells all need to be ran in order. When new versions of the Graph API are released however, those versions will have to be manually added to the versions to be scraped within the notebook. Everything else should just run as normal, there is no rate limiting for the markdown file urls. 
