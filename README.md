@@ -114,7 +114,9 @@ This visualization can be found at [`change_types_by_version (1).png`](change_ty
 
 From this visualization, the most notible change over time is from version 3.0 onwards. Version 3.0 of Meta's Graph API was released during the time of the massive Meta scandal in 2018. And from version 3.0 and onwards a visible increase in the number of restrictions introduced in each API version is shown. 
 
-The endpoint deprication heatmap can be found at 
+The endpoint deprication heatmap can be found at [`endpoint_deprecation_heatmap (1).png`](endpoint_deprecation_heatmap (1).png)
+
+This heatmap distribution of the deprecation of different endpoint objects (user, posts, pages) and their respective HTTP method. This heatmap covers two depreciation waves within the Graph API. About 70% of the endpoints Facebook deprecated were GET, meaning read access, and Pages, Users, and Marketing API were hit hardest.
 
 The methods for collecting, cleaning, and visualizing this data call all be found at [`ChangelogDataProject.ipynb`](ChangelogDataProject.ipynb).
 
